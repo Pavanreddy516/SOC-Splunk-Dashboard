@@ -1,0 +1,132 @@
+<dashboard version="1.1" theme="dark">
+  <label>SOC Security Dashboard</label>
+  <row>
+    <panel>
+      <single>
+        <title>Total Security events</title>
+        <search>
+          <query>index=main sourcetype="WinEventLog:Security"
+| stats count</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorMode">none</option>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x53a051","0x0877a6","0xcba700","0xf1813f","0xdc4e41"]</option>
+        <option name="refresh.display">progressbar</option>
+        <option name="useColors">0</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>successful Logins</title>
+        <search>
+          <query>index=main sourcetype="WinEventLog:Security" EventCode=4624
+| stats count</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x118832","0x0877a6","0xcba700","0x1182f3","0xd41f1f","0xdc4e41"]</option>
+        <option name="rangeValues">[0,30,60,120,240]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Failed Logins</title>
+        <search>
+          <query>index=main sourcetype="WinEventLog:Security" EventCode=4625
+| stats count</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x53a051","0x0877a6","0xf8be34","0xf1813f","0xdc4e41"]</option>
+        <option name="trellis.enabled">0</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>security Events Over Time</title>
+        <search>
+          <query>index=main sourcetype="WinEventLog:Security"
+| timechart count by EventCode limit=5</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">area</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>Top Event IDs</title>
+        <search>
+          <query>index=main sourcetype="WinEventLog:Security"
+| stats count by EventCode
+| sort -count
+| head 10</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>Login Success vs Failure</title>
+        <search>
+          <query>index=main sourcetype="WinEventLog:Security"
+(EventCode=4624 OR EventCode=4625)
+| eval Status=if(EventCode=4624,"Success","Failed")
+| stats count by Status</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">pie</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Privilege Assignments</title>
+        <search>
+          <query>index=main sourcetype="WinEventLog:Security" EventCode=4672
+| stats count</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Live Event Feed</title>
+        <search>
+          <query>index=main sourcetype="WinEventLog:Security"
+| table _time, EventCode, user, host
+| sort -_time
+| head 50</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+</dashboard>
